@@ -705,7 +705,7 @@ render: function() {with(this){return _c('div',{staticClass:"modal-container",st
                     let contents = message.text;
                     let messageIndex = hashToIndex.get(message.editPriorVersion);
                     let existingMessage = messageThread[messageIndex];
-                    if (message.author == existingMessage.sender) {
+                    if (existingMessage != null && message.author == existingMessage.sender) {
                         existingMessage.contents = contents;
                         existingMessage.edited = true;
                         existingMessage.stored = null;
@@ -713,11 +713,13 @@ render: function() {with(this){return _c('div',{staticClass:"modal-container",st
                 } else if(message.type == 'Delete') {
                     let messageIndex = hashToIndex.get(message.deleteTarget);
                     let existingMessage = messageThread[messageIndex];
-                    existingMessage.contents = "[Message Deleted]";
-                    existingMessage.deleted = true;
-                    existingMessage.stored = null;
-                    existingMessage.mediaFiles = [];
-                    existingMessage.file = null;
+                    if (existingMessage != null && message.author == existingMessage.sender) {
+                        existingMessage.contents = "[Message Deleted]";
+                        existingMessage.deleted = true;
+                        existingMessage.stored = null;
+                        existingMessage.mediaFiles = [];
+                        existingMessage.file = null;
+                    }
                 } else if(message.type == 'ReplyTo') {
                     let messageIndex = hashToIndex.get(message.replyToParent);
                     let parentMessage = messageThread[messageIndex];
@@ -744,7 +746,7 @@ render: function() {with(this){return _c('div',{staticClass:"modal-container",st
             }
             let key = { mediaPaths: mediaPaths,
                         sender: msg.sender, contents: msg.contents
-                        , parentMessage: this.msgKey(msg.parentMessage)};
+                        , parentMessage: msg.parentMessage == null ? null : msg.parentMessage.messageRef};
             return JSON.stringify(key);
         },
         draftIndex: function(messageThread, key) {
